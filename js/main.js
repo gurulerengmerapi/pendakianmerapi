@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import { buatAvatar, tambahRansel } from './avatar.js';
 import * as server from './server.js';
+import { urlGambar, muatGambar, isiKaya, tanpaGambar } from './gambar.js';
 import { Dunia, URUTAN_WAKTU, mdpl, tinggiTanah as tinggiTanahKamera, tinggiMedan, AIR_Y, modelJip, anginFase, mdplZ } from './dunia.js';
 import { Pemain } from './pemain.js';
 import { Kontrol } from './kontrol.js';
@@ -49,7 +50,7 @@ const kontrol = new Kontrol($('hud'), { joystick: $('stik'), knob: $('knob'), to
 kontrol.yaw = 0; kontrol.pitch = .32;
 
 let toastTimer = 0;
-const dicapai = new Set(); let siklusAngin = -1, summit = 0, dipuncak = false;
+const dicapai = new Set(); let siklusAngin = -1, summit = 0, dipuncak = false, waktuZona = 'pagi';
 function toast(teks, jenis = 'info') {
   const t = $('toast'); t.textContent = teks; t.className = 'toast ' + jenis + ' tampil';
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('tampil'), 2200);
@@ -87,6 +88,12 @@ terapkanKualitas();
 
 // ---------- server: soal di pos, poin, summit ----------
 let saya = null, kem = null, cfg = null, posTadi = 0, jeda = false, soalAktif = null, posModal = 0, tmrSoal = 0;
+// Waktu hari mengikuti zona pendakian: pagi sampai Kaliadem, sore di Batas Vegetasi dan Watu Gajah, malam mulai Pasar Bubrah.
+function ubahWaktu(k) {
+  const t = $('tirai'); t.classList.add('gelap');
+  setTimeout(() => { dunia.setWaktu(k); t.classList.remove('gelap'); if (k === 'malam') toast('Hari mulai gelap. Nyalakan senter!'); }, 450);
+}
+const ambilGambar = ids => server.rpc('gambar_ambil', { p_ids: ids });
 function sinkronKembali() {
   const p = kem && kem.terakhir_aman ? dunia.daftarPos.find(x => x.no === kem.terakhir_aman) : null;
   pemain.kembali = p ? { x: p.kembali.x, z: p.kembali.z, nama: 'Pos ' + p.no + ' ' + p.nama } : null;
@@ -125,16 +132,19 @@ function tutupSoal() { clearInterval(tmrSoal); soalAktif = null; $('soal').hidde
 function bukaSoal(no) { posModal = no; jeda = true; $('soal').hidden = false; muatSoal(); }
 async function muatSoal() {
   clearInterval(tmrSoal); soalAktif = null;
-  $('soal-hasil').textContent = ''; $('soal-lanjut').hidden = true; $('soal-opsi').replaceChildren(); $('soal-teks').textContent = 'Memuat soal...';
+  $('soal-hasil').textContent = ''; $('soal-lanjut').hidden = true; $('soal-opsi').replaceChildren(); $('soal-teks').textContent = 'Memuat soal...'; $('soal-gambar').hidden = true;
   try {
     const s = await server.rpc('pendakian_soal', { p_profil: saya.id, p_pos: posModal });
-    soalAktif = s;
-    $('soal-judul').textContent = 'Pos ' + s.pos + ' · ' + s.mapel; $('soal-ber').textContent = 'Benar berturut-turut: ' + s.beruntun + ' dari ' + s.perlu; $('soal-teks').textContent = s.soal;
+    const terima = Date.now(); soalAktif = s;
+    await Promise.race([muatGambar([s.soal, s.a, s.b, s.c, s.d], ambilGambar).catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+    if (soalAktif !== s) return;
+    $('soal-judul').textContent = 'Pos ' + s.pos + ' · ' + s.mapel; $('soal-ber').textContent = 'Benar berturut-turut: ' + s.beruntun + ' dari ' + s.perlu; $('soal-teks').replaceChildren(); isiKaya($('soal-teks'), s.soal);
+    const u = urlGambar(s.url_gambar); $('soal-gambar').hidden = !u; if (u) $('soal-gambar').src = u; else $('soal-gambar').removeAttribute('src');
     for (const h of ['A', 'B', 'C', 'D']) {
       const t = s[h.toLowerCase()]; if (!t) continue;
-      const b = document.createElement('button'); b.className = 'tombol opsi'; b.dataset.h = h; b.textContent = h + '. ' + t; b.onclick = () => jawabSoal(h); $('soal-opsi').append(b);
+      const b = document.createElement('button'); b.className = 'tombol opsi'; b.dataset.h = h; b.append(h + '. '); isiKaya(b, t); b.onclick = () => jawabSoal(h); $('soal-opsi').append(b);
     }
-    const akhir = Date.now() + s.sisa * 1000, total = s.detik * 1000;
+    const akhir = terima + s.sisa * 1000, total = s.detik * 1000;
     tmrSoal = setInterval(() => { const sisa = akhir - Date.now(); $('soal-waktu').style.width = Math.max(0, sisa / total * 100) + '%'; if (sisa <= 0) jawabSoal(''); }, 200);
   } catch (e) { $('soal-teks').textContent = e.message; $('soal-lanjut').hidden = true; }
 }
@@ -147,7 +157,7 @@ async function jawabSoal(h) {
     for (const b of opsi) { if (b.dataset.h === (r.bahas ? r.bahas.kunci : h)) b.classList.add('benar'); else if (b.dataset.h === h) b.classList.add('salah'); }
     $('soal-ber').textContent = 'Benar berturut-turut: ' + r.beruntun + ' dari ' + r.perlu;
     $('soal-hasil').textContent = r.status === 'benar' ? (r.aman ? 'Benar! Pos aman. +' + r.poin_didapat + ' poin' : 'Benar!')
-      : (r.status === 'waktu' ? 'Waktu habis. ' : 'Kurang tepat. ') + 'Jawaban: ' + r.bahas.kunci + '. ' + (r.bahas.pembahasan || '');
+      : (r.status === 'waktu' ? 'Waktu habis. ' : 'Kurang tepat. ') + 'Jawaban: ' + r.bahas.kunci + '. ' + tanpaGambar(r.bahas.pembahasan);
     if (r.aman) { toast('Pos ' + r.pos + ' aman! +' + r.poin_didapat + ' poin'); $('btn-soal').hidden = true; } else $('soal-lanjut').hidden = false;
   } catch (e) { $('soal-hasil').textContent = e.message; $('soal-lanjut').hidden = false; }
 }
@@ -159,6 +169,46 @@ async function puncakServer() {
     toast('Puncak Merapi 2.930 mdpl! ' + (r.semua_pos ? 'Bonus +' + r.bonus + ' poin. ' : 'Amankan keenam pos untuk bonus. ') + 'Gelar: ' + kem.gelar);
   } catch (e) { toast(e.message); }
 }
+
+// ---------- pendaki lain (bayangan yang bergerak halus) ----------
+const hantu = new Map();
+function labelNama(nama) {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const c = cv.getContext('2d');
+  c.font = '700 34px system-ui, sans-serif'; c.textAlign = 'center'; c.lineWidth = 7; c.strokeStyle = 'rgba(15,23,42,.9)'; c.strokeText(nama, 128, 44, 244); c.fillStyle = '#fff'; c.fillText(nama, 128, 44, 244);
+  const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), depthTest: false, transparent: true })); s.scale.set(2.6, .65, 1); s.position.y = 2.35; s.renderOrder = 10; return s;
+}
+function buatHantu(p) {
+  const grup = buatAvatar(p.tampilan || {}, BARANG); grup.add(labelNama(p.nama)); grup.visible = false; grup.position.set(p.x, p.y, p.z); scene.add(grup);
+  return { grup, tujuan: new T.Vector3(p.x, p.y, p.z), hadap: p.hadap, d: p.diperbarui, basi: 0, aktif: false };
+}
+async function sinkronPendaki() {
+  try {
+    const daftar = await server.pendaki(), ada = new Set();
+    for (const p of daftar) {
+      if (p.profil_id === saya.id) continue; ada.add(p.profil_id);
+      const h = hantu.get(p.profil_id);
+      if (!h) { hantu.set(p.profil_id, buatHantu(p)); continue; }
+      h.basi = p.diperbarui === h.d ? h.basi + 1 : 0; if (h.basi === 0) h.aktif = true;   // tampil setelah terbukti bergerak/aktif
+      h.d = p.diperbarui; h.tujuan.set(p.x, p.y, p.z); h.hadap = p.hadap;
+    }
+    for (const [id, h] of hantu) if (!ada.has(id)) { scene.remove(h.grup); hantu.delete(id); }
+  } catch (e) { /* pendaki lain hanya pelengkap: diam saja bila gagal */ }
+}
+function perbaruiHantu(dt, detik) {
+  for (const h of hantu.values()) {
+    h.grup.visible = h.aktif && h.basi < 4;
+    const jarak = h.grup.position.distanceTo(h.tujuan); h.grup.position.lerp(h.tujuan, 1 - Math.exp(-dt * 3));
+    let d = h.hadap - h.grup.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); h.grup.rotation.y += d * Math.min(1, dt * 8);
+    const s = Math.sin(detik * 10) * Math.min(.8, jarak * .6), u = h.grup.userData;
+    u.kaki[0].rotation.x = s; u.kaki[1].rotation.x = -s; u.tangan[0].rotation.x = -s * .9; u.tangan[1].rotation.x = s * .9;
+  }
+}
+setInterval(() => {   // lapor posisi sendiri dan ambil pendaki lain, tiap 3 detik
+  if (!kem || jip || document.hidden) return;
+  const p = pemain.pos;
+  server.rpc('pendakian_lapor', { p_profil: saya.id, p_x: +p.x.toFixed(2), p_y: +p.y.toFixed(2), p_z: +p.z.toFixed(2), p_hadap: +pemain.hadap.toFixed(2) }).catch(() => {});
+  sinkronPendaki();
+}, 3000);
 
 // ---------- adegan jip: Klangon ke Pos 1 ----------
 let jip = null;
@@ -199,7 +249,7 @@ function loop(kini) {
   if (jip) { adeganJip(dt, detik); renderer.render(scene, kamera); return; }
   const k = kontrol.baca();
   pemain.minta(k.arahX, k.arahZ, k.besar, k.lari, k.lompat);
-  pemain.perbarui(dt, detik);
+  pemain.perbarui(dt, detik); perbaruiHantu(dt, detik);
   const pp = dunia.pocongPos; if (Math.hypot(pemain.pos.x - pp.x, pemain.pos.z - pp.z) < .95 && pemain.pos.y < pp.y + 1.5) pemain.serang('pocong');
   for (const b of dunia.batu) if (b.aktif && Math.hypot(pemain.pos.x - b.pos.x, pemain.pos.z - b.pos.z) < 1.3 && pemain.pos.y < b.pos.y + .9) pemain.serang('batu');
   for (const v of dunia.gas) if (v.aktif && Math.hypot(pemain.pos.x - v.x, pemain.pos.z - v.z) < 2.2 && pemain.pos.y < v.pos.y + 2.4) pemain.serang('gas');
@@ -225,7 +275,7 @@ function loop(kini) {
 
   // HUD
   $('v-sehat').style.width = pemain.sehat + '%'; $('v-stamina').style.width = pemain.stamina + '%'; $('v-stamina').classList.toggle('lelah', pemain.lelah);
-  const zz = pemain.pos.z; $('info').textContent = (zz > -14 ? 'Bukit Klangon' : zz > -47 ? 'Kali Kuning' : zz > -62 ? 'Menuju Pos 2' : zz > -84 ? 'Kaliadem' : zz > -98 ? 'Menuju Pos 3' : zz > -112 ? 'Batas Vegetasi' : zz > -134 ? 'Menuju Pos 4' : zz > -148 ? 'Watu Gajah' : zz > -172 ? 'Menuju Pos 5' : zz > -196 ? 'Pasar Bubrah' : zz > -224 ? 'Menuju Pos 6' : zz > -244 ? 'Dataran Memorial' : zz > -262 ? 'Menuju Puncak' : 'Puncak Merapi') + ' · ' + dunia.namaWaktu + ' · ' + mdplZ(pemain.pos.z).toLocaleString('id-ID') + ' mdpl' + (kem ? ' · ' + kem.poin + ' poin · Summit ' + kem.summit : summit ? ' · Summit ' + summit : '');
+  const zz = pemain.pos.z, wz = zz > -84 ? 'pagi' : zz > -148 ? 'sore' : 'malam'; if (wz !== waktuZona) { waktuZona = wz; ubahWaktu(wz); } $('info').textContent = (zz > -14 ? 'Bukit Klangon' : zz > -47 ? 'Kali Kuning' : zz > -62 ? 'Menuju Pos 2' : zz > -84 ? 'Kaliadem' : zz > -98 ? 'Menuju Pos 3' : zz > -112 ? 'Batas Vegetasi' : zz > -134 ? 'Menuju Pos 4' : zz > -148 ? 'Watu Gajah' : zz > -172 ? 'Menuju Pos 5' : zz > -196 ? 'Pasar Bubrah' : zz > -224 ? 'Menuju Pos 6' : zz > -244 ? 'Dataran Memorial' : zz > -262 ? 'Menuju Puncak' : 'Puncak Merapi') + ' · ' + dunia.namaWaktu + ' · ' + mdplZ(pemain.pos.z).toLocaleString('id-ID') + ' mdpl' + (kem ? ' · ' + kem.poin + ' poin · Summit ' + kem.summit : summit ? ' · Summit ' + summit : '');
   const dp = dunia.daftarPos.find(p => pemain.pos.distanceTo(p.pos) < 4.5), dekat = !!dp;
   if (dp && !dicapai.has(dp.no)) { dicapai.add(dp.no); if (!kem) pemain.kembali = { x: dp.kembali.x, z: dp.kembali.z, nama: 'Pos ' + dp.no + ' ' + dp.nama }; toast('Pos ' + dp.no + ' ' + dp.nama + ' tercapai', 'info'); }
   if ((dp ? dp.no : 0) !== posTadi) { posTadi = dp ? dp.no : 0; masukPos(dp); }

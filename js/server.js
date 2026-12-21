@@ -15,3 +15,11 @@ export async function login() {
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
   if (error) throw new Error(pesan(error));
 }
+
+// Pendaki lain yang baru aktif (paling baru dulu, maksimal 15 agar HP tetap lancar).
+export async function pendaki() {
+  if (window.__PD_MOCK) return window.__PD_MOCK('pendaki', {});
+  const { data, error } = await sb.from('pendakian_papan').select('profil_id,nama,tampilan,x,y,z,hadap,diperbarui').order('diperbarui', { ascending: false }).limit(15);
+  if (error) throw new Error(pesan(error));
+  return data;
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Pendakian Merapi</title>
+<style>
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #0f172a; color: #f1f5f9; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  section { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px 16px; }
+  h1 { font-size: 20px; margin: 0; } h2 { font-size: 16px; margin: 0 0 10px; }
+  label { display: grid; gap: 4px; margin-bottom: 10px; font-size: 13px; color: #cbd5e1; }
+  input { padding: 9px 10px; border-radius: 9px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; }
+  button { padding: 8px 14px; border-radius: 9px; border: 0; background: #f59e0b; color: #1c1917; font-weight: 700; cursor: pointer; margin-right: 6px; }
+  button.kecil { padding: 5px 9px; font-size: 12px; background: #334155; color: #f1f5f9; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 14px; }
+  table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #334155; font-size: 14px; }
+  .gulung { overflow-x: auto; } #pesan { color: #fbbf24; min-height: 1.3em; margin: 0; }
+</style>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script type="module" src="js/admin.js"></script>
+</head>
+<body>
+<main>
+  <h1>Admin Pendakian Merapi</h1>
+  <p id="pesan"></p>
+  <section id="login">
+    <form id="form-login">
+      <h2>Masuk admin</h2>
+      <label>Username<input id="u" autocomplete="username" required></label>
+      <label>Password<input id="s" type="password" autocomplete="current-password" required></label>
+      <button>Masuk</button> <a href="./" style="color:#93c5fd">Kembali ke game</a>
+    </form>
+  </section>
+  <div id="panel" hidden style="display:grid;gap:14px">
+    <section>
+      <h2>Pengaturan</h2>
+      <form id="form-atur">
+        <div class="grid">
+          <label>Waktu menjawab (detik)<input id="a-detik" type="number" min="10" max="300" required></label>
+          <label>Jawaban benar berturut-turut<input id="a-benar" type="number" min="1" max="10" required></label>
+          <label>Poin mengamankan pos<input id="a-poin_pos" type="number" min="0" max="10000" required></label>
+          <label>Poin bonus puncak (6 pos aman)<input id="a-poin_puncak" type="number" min="0" max="10000" required></label>
+          <label>Waktu minimal ke puncak (detik)<input id="a-puncak_min_detik" type="number" min="0" max="3600" required></label>
+        </div>
+        <button>Simpan pengaturan</button>
+      </form>
+    </section>
+    <section>
+      <h2>Pendaki <span id="jumlah" style="font-weight:400;color:#94a3b8"></span></h2>
+      <label>Cari nama<input id="cari" placeholder="ketik nama"></label>
+      <div class="gulung"><table>
+        <thead><tr><th>Nama</th><th>Summit</th><th>Pos aman</th><th>Poin total</th><th>Aktif terakhir</th><th></th></tr></thead>
+        <tbody id="isi"></tbody>
+      </table></div>
+    </section>
+    <p><button class="kecil" id="keluar">Keluar</button></p>
+  </div>
+</main>
+</body>
+</html>
