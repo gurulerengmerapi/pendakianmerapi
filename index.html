@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Pendakian Merapi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="kanvas"></canvas>
+<div id="hud">
+  <div id="darah"></div>
+  <div id="stik"><div class="dasar"></div><div class="lari-tanda">LARI</div><div class="knob" id="knob"></div></div>
+
+  <div class="kiri-atas">
+    <div class="bar sehat"><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 5 6.4 5c2 0 3.6 1.1 4.4 2.6h2.4C14 6.1 15.6 5 17.6 5 21 5 23.1 8.3 21.6 11.700 19.5 16.400 12 21 12 21z"/></svg></i><div class="isi"><b id="v-sehat"></b></div></div>
+    <div class="bar stamina"><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></i><div class="isi"><b id="v-stamina"></b></div></div>
+  </div>
+  <div class="tengah-atas"><span id="info" class="pil">Pagi · 1.050 mdpl</span></div>
+  <div class="kanan-atas">
+    <span id="fps" class="kecil">... fps</span>
+    <button class="tombol bulat" id="b-pulang" title="Kembali ke basecamp" aria-label="Kembali ke basecamp"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
+    <button class="tombol bulat" id="b-waktu" title="Ganti waktu: pagi, sore, malam" aria-label="Ganti waktu"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100 7 17M17 7l2.100-2.100"/></svg></button>
+    <button class="tombol bulat" id="b-penuh" title="Layar penuh" aria-label="Layar penuh"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+
+  <div class="hotbar">
+    <button class="tombol slot" id="s-senter"><svg viewBox="0 0 24 24"><path d="M7 3h10l-2 6v3H9V9zM9 12h6v9H9z"/></svg><span>Senter</span></button>
+    <button class="tombol slot" id="s-botol"><svg viewBox="0 0 24 24"><path d="M10 2h4v3l2 3v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8l2-3z"/></svg><span>Botol</span></button>
+    <button class="tombol slot" id="s-bendera"><svg viewBox="0 0 24 24"><path d="M6 2v20M6 4h12l-3 4 3 4H6"/></svg><span>Bendera</span></button>
+  </div>
+  <button class="tombol" id="lompat" aria-label="Lompat"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+  <div id="toast" class="toast"></div>
+  <div id="gelembung" hidden>Halo, saya Pak Guru GLM. Selamat datang di Pos 1 Kali Kuning. Di sini nanti ada soal. Jawab 3 kali benar berturut-turut untuk mengamankan pos.</div>
+</div>
+
+<button id="lewati-jip" hidden style="position:fixed;right:16px;bottom:16px;z-index:9;padding:10px 20px;border:0;border-radius:12px;background:rgba(15,23,42,.75);color:#fff;font:600 16px system-ui,sans-serif">Lewati</button>
+<button id="btn-soal" class="tombol utama" hidden style="position:fixed;left:50%;bottom:calc(var(--bawah) + 78px);transform:translateX(-50%);z-index:8;padding:12px 26px">Jawab soal</button>
+<div id="soal" hidden><div class="kartu-soal">
+  <p class="kecil" id="soal-judul"></p>
+  <div class="bar-waktu"><i id="soal-waktu"></i></div>
+  <p class="kecil" id="soal-ber"></p>
+  <p id="soal-teks" class="teks-soal"></p>
+  <div id="soal-opsi"></div>
+  <p id="soal-hasil" class="hasil-soal"></p>
+  <div class="baris-soal"><button class="tombol" id="soal-tutup">Tutup</button><button class="tombol utama" id="soal-lanjut" hidden>Soal berikutnya</button></div>
+</div></div>
+<div id="awal">
+  <div class="kartu">
+    <p class="kecil">Peta Merapi 0.9</p>
+    <h1>Pendakian Merapi</h1>
+    <p>Naik jip dari Bukit Klangon, lalu mendaki sampai Puncak Merapi (2.930 mdpl). Awas pocong, batu longsor, gas belerang, batu pijar, dan angin di tepi jurang! Masuk dengan Google agar soal di pos, poin, dan summit tersimpan.</p>
+    <ul>
+      <li><b>Joystick kiri</b>: sentuh di kiri layar dan geser. Tarik sampai penuh untuk berlari.</li>
+      <li><b>Geser layar kanan</b>: memutar kamera.</li>
+      <li><b>Tombol panah</b> di kanan bawah: lompat.</li>
+    </ul>
+    <p class="kecil">Coba: naik batu, seberangi sungai lewat batu pijakan, lewati jembatan, lalu temui Pak Guru GLM di ujung jalur.</p>
+    <p class="kecil" id="ket-akun"></p>
+    <button class="tombol utama" id="masuk-google" hidden>Masuk dengan Google</button>
+    <div class="pilih-gender"><button class="tombol pilih" data-gender="gender-1">Laki-laki</button><button class="tombol" data-gender="gender-2">Perempuan</button></div>
+    <button class="tombol utama" id="mulai">Mulai (layar penuh)</button>
+  </div>
+</div>
+<div id="putar"><div class="hp"></div><p>Putar HP ke mode landscape</p></div>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
