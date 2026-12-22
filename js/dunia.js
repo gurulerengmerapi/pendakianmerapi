@@ -117,7 +117,7 @@ export class Dunia {
     this.#medan(); this.#air(); this.#batuDanJembatan(); this.#pohon(); this.#langit(); this.#guru();
     this.daftarPos = [{ no: 1, nama: 'Kali Kuning', pos: this.guruPos, kembali: { x: 0, z: -36 } }];
     this.#pos(2, 'Kaliadem', -3.2, POS2_Z, -67); this.#pos(3, 'Batas Vegetasi', 3.2, POS3_Z, -101); this.#pocong(); this.#batu(); this.#pos(4, 'Watu Gajah', -3.2, POS4_Z, -137); this.#gajah(); this.#belerang();
-    this.#pos(5, 'Pasar Bubrah', 3.2, POS5_Z, -182); this.#pos(6, 'Dataran Memorial', -3.2, POS6_Z, -229); this.#bubrah(); this.#bom(); this.#angin(); this.#tugu(); this.konfeti = []; this.#puncak(); this.#kawah(); this.#cahaya();
+    this.#pos(5, 'Pasar Bubrah', 3.2, POS5_Z, -182); this.#pos(6, 'Dataran Memorial', -3.2, POS6_Z, -229); this.#bubrah(); this.#bom(); this.#angin(); this.#tugu(); this.konfeti = []; this.#puncak(); this.#papanPeringkat(); this.#kawah(); this.#cahaya();
     this.setWaktu('pagi');
   }
 
@@ -305,6 +305,29 @@ export class Dunia {
     const tugu = new T.Mesh(new T.BoxGeometry(.7, 1.3, .7), new T.MeshStandardMaterial({ color: '#b8b4ac', roughness: 1 })); tugu.position.set(x, y + .65, z); tugu.castShadow = true; this.scene.add(tugu);
     const p = papanPos('PUNCAK', 'Merapi 2.930 mdpl'); p.scale.setScalar(1.7); p.position.set(x + 3, tinggiMedan(x + 3, z + 1), z + 1); p.rotation.y = -.5; this.scene.add(p);
     bendera(this.scene, -3, z + .5, tinggiMedan(-3, z + .5)); bendera(this.scene, 5.5, z - .5, tinggiMedan(5.5, z - .5));
+  }
+  #papanPeringkat() {  // papan peringkat summit dekat puncak; isinya digambar ulang dari data server
+    const x = -7.5, z = PUNCAK_Z + 5, y = tinggiMedan(x, z);
+    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 400; this.papanCv = cv; this.papanTex = new T.CanvasTexture(cv); this.papanTex.colorSpace = T.SRGBColorSpace;
+    const g = new T.Group(), kayu = new T.MeshStandardMaterial({ color: '#5e3a1f', roughness: 1 }); g.position.set(x, y, z); g.rotation.y = .45;
+    for (const sx of [-2.2, 2.2]) { const t = new T.Mesh(new T.BoxGeometry(.16, 1.9, .16), kayu); t.position.set(sx, .95, 0); t.castShadow = true; g.add(t); }
+    const rangka = new T.Mesh(new T.BoxGeometry(5.1, 3.3, .14), kayu); rangka.position.set(0, 1.95, -.02); rangka.castShadow = true; g.add(rangka);
+    const muka = new T.Mesh(new T.PlaneGeometry(4.8, 3), new T.MeshBasicMaterial({ map: this.papanTex })); muka.position.set(0, 1.95, .06); g.add(muka);
+    this.scene.add(g); this.isiPeringkat(null, ['Masuk dengan Google', 'untuk melihat peringkat']);
+  }
+  isiPeringkat(daftar, pesan) {
+    const c = this.papanCv.getContext('2d'), L = this.papanCv.width, H = this.papanCv.height;
+    c.fillStyle = '#1f2a44'; c.fillRect(0, 0, L, H); c.strokeStyle = '#f5c04a'; c.lineWidth = 8; c.strokeRect(8, 8, L - 16, H - 16);
+    c.textAlign = 'center'; c.fillStyle = '#f5c04a'; c.font = '700 40px system-ui, sans-serif'; c.fillText('PERINGKAT SUMMIT', L / 2, 62);
+    const baris = (daftar || []).filter(d => d.summit > 0).slice(0, 8);
+    c.fillStyle = '#ffffff'; c.font = '600 28px system-ui, sans-serif';
+    if (!baris.length) (pesan || ['Belum ada yang sampai puncak.', 'Jadilah yang pertama!']).forEach((t, i) => c.fillText(t, L / 2, 175 + i * 44));
+    baris.forEach((d, i) => {
+      const y = 106 + i * 33; c.fillStyle = i < 3 ? '#fcd34d' : '#ffffff';
+      c.textAlign = 'left'; c.font = '700 25px system-ui, sans-serif'; c.fillText((i + 1) + '.', 38, y); c.fillText(d.nama, 90, y, 260);
+      c.textAlign = 'right'; c.font = '600 21px system-ui, sans-serif'; c.fillText(d.summit + 'x · ' + d.gelar, L - 38, y, 230);
+    });
+    this.papanTex.needsUpdate = true;
   }
   #kawah() {  // kawah di balik puncak: cakram gelap dan asap naik
     const z = -286, y = tinggiMedan(0, z); this.yKawah = y;

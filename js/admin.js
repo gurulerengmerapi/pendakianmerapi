@@ -1,6 +1,6 @@
 // Panel guru Pendakian Merapi: pengaturan dan daftar pendaki. Semua lewat fungsi server bertoken admin.
 import * as server from './server.js';
-const $ = id => document.getElementById(id), KUNCI = ['detik', 'benar', 'poin_pos', 'poin_puncak', 'puncak_min_detik'];
+const $ = id => document.getElementById(id), KUNCI = ['detik', 'benar', 'poin_pos', 'poin_puncak', 'puncak_min_detik', 'npc'];
 let token = sessionStorage.getItem('pd-token') || '', daftar = [];
 const pesan = t => { $('pesan').textContent = t || ''; };
 function tampil(masuk) { $('login').hidden = masuk; $('panel').hidden = !masuk; }
