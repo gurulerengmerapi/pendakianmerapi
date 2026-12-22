@@ -41,7 +41,7 @@ function buatPemain(g, tamp) {
   const lampu = new T.Group(); lampu.add(sorot, sorot.target); avatar.add(lampu); avatar.userData.lampu = lampu; lampu.visible = senterNyala;
   scene.add(avatar);
   const lama = pemain; pemain = new Pemain(avatar);
-  if (lama) { pemain.pos.copy(lama.pos); pemain.sehat = lama.sehat; pemain.stamina = lama.stamina; pemain.hadap = lama.hadap; }
+  if (lama) { pemain.pos.copy(lama.pos); pemain.sehat = lama.sehat; pemain.stamina = lama.stamina; pemain.hadap = lama.hadap; pemain.aman.copy(lama.aman); pemain.kembali = lama.kembali; }
 }
 let senterNyala = false;
 buatPemain(gender);
@@ -107,14 +107,14 @@ async function mulaiServer() {
   try {
     if (!(await server.pengguna())) { $('masuk-google').hidden = false; $('mulai').textContent = 'Main sebagai tamu (tanpa soal dan poin)'; return; }
     const daftar = await server.rpc('profil_daftar');
-    if (!daftar.length) { $('ket-akun').textContent = 'Akun ini belum punya profil. Buat dulu di Ular Tangga GLM, lalu muat ulang halaman ini.'; $('mulai').textContent = 'Main sebagai tamu (tanpa soal dan poin)'; return; }
+    if (!daftar.length) { $('ket-akun').textContent = 'Akun ini belum punya profil. Buat username untuk mulai mendaki.'; $('buat-profil').hidden = false; $('mulai').textContent = 'Main sebagai tamu (tanpa soal dan poin)'; return; }
     saya = daftar[0];
     [cfg, kem] = await Promise.all([server.rpc('pendakian_info'), server.rpc('pendakian_masuk', { p_profil: saya.id })]);
     try { const info = await server.rpc('info_game'); if (info.barang && info.barang.length) KATALOG = info.barang; } catch (e) { /* tanpa katalog: pakaian bawaan */ }
     if (kem.tampilan) { gender = kem.tampilan.gender || gender; buatPemain(gender, kem.tampilan); document.querySelector('.pilih-gender').hidden = true; }   // karakter sama dengan di Ular Tangga
     sinkronKembali(); summit = kem.summit; muatPeringkat();
     $('ket-akun').textContent = 'Halo, ' + saya.nama + ' · ' + kem.gelar + ' · ' + kem.poin + ' poin · ' + kem.summit + ' summit';
-    $('mulai').textContent = 'Mulai mendaki';
+    $('mulai').textContent = 'Mulai mendaki'; $('buat-profil').hidden = true; $('btn-lemari').hidden = false; $('b-lemari').hidden = false;
   } catch (e) { saya = kem = null; $('ket-akun').textContent = e.message + ' (main sebagai tamu)'; $('mulai').textContent = 'Main sebagai tamu (tanpa soal dan poin)'; }
   finally { $('mulai').disabled = false; }
 }
@@ -282,6 +282,66 @@ async function muatPeringkat() {   // papan peringkat di puncak
 }
 setInterval(() => { if (kem && !document.hidden && Date.now() - tPeringkat > 30000 && pemain.pos.distanceTo(dunia.puncakPos) < 60) muatPeringkat(); }, 4000);
 
+// ---------- lemari karakter: ganti penampilan dan username (poin dan barang sama dengan Ular Tangga) ----------
+const KATEGORI = [['gender', 'Jenis'], ['kulit', 'Kulit'], ['rambut', 'Rambut'], ['wajah', 'Wajah'], ['baju', 'Baju'], ['celana', 'Celana'], ['topi', 'Topi'], ['sayap', 'Sayap'], ['hewan', 'Hewan'], ['jejak', 'Jejak']];
+let lemari = false, L = null, awalSembunyi = false;
+const ganti = t => { gender = t.gender || gender; buatPemain(gender, t); };
+async function bukaLemari() {
+  if (!kem || lemari) return;
+  try { const d = await server.rpc('pendakian_lemari', { p_profil: saya.id }); L = { milik: new Set(d.milik || []), tamp: d.tampilan, pilih: { ...d.tampilan }, kat: 'baju', poin: d.poin, dipilih: null }; }
+  catch (e) { return toast(e.message); }
+  lemari = true; jeda = true; $('hud').style.visibility = 'hidden'; awalSembunyi = !$('awal').hidden; $('awal').hidden = true; $('lemari').hidden = false;
+  $('nama-baru').value = saya.nama; $('lem-pesan').textContent = ''; gambarLemari();
+}
+function tutupLemari() {
+  lemari = false; jeda = false; $('hud').style.visibility = ''; $('lemari').hidden = true; if (awalSembunyi) $('awal').hidden = false;
+  if (JSON.stringify(L.pilih) !== JSON.stringify(L.tamp)) ganti(L.tamp);   // coba-coba yang tidak disimpan dibatalkan
+  kem.tampilan = L.tamp; kem.poin = L.poin;
+}
+function gambarLemari() {
+  const el = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks !== undefined) e.textContent = teks; return e; };
+  const ada = KATEGORI.filter(([k]) => KATALOG.some(b => b.kategori === k));
+  $('lem-tab').replaceChildren(...ada.map(([k, n]) => { const b = el('button', 'chip' + (k === L.kat ? ' on' : ''), n); b.onclick = () => { L.kat = k; L.dipilih = null; gambarLemari(); }; return b; }));
+  const daftar = KATALOG.filter(b => b.kategori === L.kat).sort((a, b) => (a.urut || 0) - (b.urut || 0) || (a.harga || 0) - (b.harga || 0));
+  $('lem-isi').replaceChildren(...daftar.map(b => {
+    const t = el('button', 'item' + (L.pilih[b.kategori] === b.id ? ' on' : '')), sw = el('i');
+    sw.style.background = b.warna || '#64748b';
+    t.append(sw, el('span', '', b.nama || b.id), el('small', '', L.tamp[b.kategori] === b.id ? 'Dipakai' : (b.harga > 0 && !L.milik.has(b.id)) ? b.harga + ' poin' : 'Dimiliki'));
+    t.onclick = () => { suara.sfx('klik'); L.dipilih = b; L.pilih[b.kategori] = b.id; ganti(L.pilih); gambarLemari(); };
+    return t;
+  }));
+  $('lem-poin').textContent = L.poin + ' poin';
+  const b = L.dipilih, aksi = $('lem-aksi');
+  if (!b || L.tamp[b.kategori] === b.id) { aksi.textContent = b ? 'Sedang dipakai' : 'Pilih barang untuk dicoba'; aksi.disabled = true; return; }
+  const beli = b.harga > 0 && !L.milik.has(b.id);
+  aksi.disabled = beli && L.poin < b.harga;
+  aksi.textContent = !beli ? 'Pakai' : L.poin < b.harga ? 'Poin kurang (butuh ' + b.harga + ')' : 'Beli dan pakai (' + b.harga + ' poin)';
+}
+$('lem-aksi').onclick = async () => {
+  const b = L.dipilih; if (!b) return; $('lem-aksi').disabled = true;
+  try {
+    const r = await server.rpc('pendakian_pakai', { p_profil: saya.id, p_barang: b.id });
+    L.poin = r.poin; L.tamp = r.tampilan; L.pilih = { ...r.tampilan }; L.milik = new Set(r.milik || []); L.dipilih = null; kem.poin = r.poin; kem.tampilan = r.tampilan;
+    ganti(L.tamp); suara.sfx('aman'); $('lem-pesan').textContent = 'Tersimpan.';
+  } catch (e) { $('lem-pesan').textContent = e.message; }
+  gambarLemari();
+};
+$('nama-btn').onclick = async () => {
+  try {
+    saya.nama = await server.rpc('profil_ganti_nama', { p_profil: saya.id, p_nama: $('nama-baru').value });
+    const poin = kem.poin; kem = await server.rpc('pendakian_masuk', { p_profil: saya.id }); kem.poin = L ? L.poin : poin;
+    $('ket-akun').textContent = 'Halo, ' + saya.nama + ' · ' + kem.gelar + ' · ' + kem.poin + ' poin · ' + kem.summit + ' summit'; $('lem-pesan').textContent = 'Username diganti.';
+  } catch (e) { $('lem-pesan').textContent = e.message; }
+};
+$('btn-buat').onclick = async () => {   // siswa yang belum punya profil membuat username di sini
+  try { await server.rpc('profil_buat', { p_nama: $('nama-profil').value }); $('buat-profil').hidden = true; await mulaiServer(); } catch (e) { $('ket-akun').textContent = e.message; }
+};
+$('btn-lemari').onclick = bukaLemari; $('b-lemari').onclick = bukaLemari; $('lem-tutup').onclick = () => { suara.sfx('klik'); tutupLemari(); };
+function pratinjau(detik) {   // kamera berputar menghadap karakter selama lemari terbuka
+  const p = pemain.pos, potret = innerHeight > innerWidth; avatar.rotation.y = Math.sin(detik * .7) * .7;
+  kamera.position.set(p.x, p.y + 1.5, p.z + 3.8); kamera.lookAt(p.x + (potret ? 0 : 1), p.y + (potret ? .1 : 1), p.z);
+}
+
 // ---------- adegan jip: Klangon ke Pos 1 ----------
 let jip = null;
 function mulaiJip() {
@@ -317,7 +377,7 @@ function loop(kini) {
     if (rendah >= 3 && kualitas.tingkat < 3) { kualitas.tingkat++; rendah = 0; terapkanKualitas(); $('fps').textContent += ' · kualitas ' + (4 - kualitas.tingkat) + '/4'; }
   }
 
-  if (jeda) { renderer.render(scene, kamera); return; }
+  if (jeda) { if (lemari) pratinjau(detik); renderer.render(scene, kamera); return; }
   if (jip) { adeganJip(dt, detik); renderer.render(scene, kamera); return; }
   const k = kontrol.baca();
   pemain.minta(k.arahX, k.arahZ, k.besar, k.lari, k.lompat);

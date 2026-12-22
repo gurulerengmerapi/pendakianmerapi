@@ -23,6 +23,7 @@
   <div class="tengah-atas"><span id="info" class="pil">Pagi · 1.050 mdpl</span></div>
   <div class="kanan-atas">
     <span id="fps" class="kecil">... fps</span>
+    <button class="tombol bulat" id="b-lemari" hidden title="Karakter dan username" aria-label="Karakter dan username"><svg viewBox="0 0 24 24"><path d="M8 4L3 7l2 4 3-1v10h8V10l3 1 2-4-5-3a4 4 0 01-8 0z"/></svg></button>
     <button class="tombol bulat" id="b-suara" title="Suara dan musik" aria-label="Suara dan musik"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="gel" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
     <button class="tombol bulat" id="b-pulang" title="Kembali ke basecamp" aria-label="Kembali ke basecamp"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
     <button class="tombol bulat" id="b-waktu" title="Ganti waktu: pagi, sore, malam" aria-label="Ganti waktu"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100 7 17M17 7l2.100-2.100"/></svg></button>
@@ -42,6 +43,14 @@
 
 <button id="lewati-jip" hidden style="position:fixed;right:16px;bottom:16px;z-index:9;padding:10px 20px;border:0;border-radius:12px;background:rgba(15,23,42,.75);color:#fff;font:600 16px system-ui,sans-serif">Lewati</button>
 <button id="btn-soal" class="tombol utama" hidden style="position:fixed;left:50%;bottom:calc(var(--bawah) + 78px);transform:translateX(-50%);z-index:8;padding:12px 26px">Jawab soal</button>
+<div id="lemari" hidden><div class="panel-lemari">
+  <div class="lem-kepala"><b>Karakter</b><span id="lem-poin"></span><button class="tombol" id="lem-tutup">Tutup</button></div>
+  <div class="lem-nama"><input id="nama-baru" maxlength="20" placeholder="Username" autocomplete="off"><button class="tombol" id="nama-btn">Simpan nama</button></div>
+  <p class="kecil" id="lem-pesan"></p>
+  <div class="lem-tab" id="lem-tab"></div>
+  <div class="lem-isi" id="lem-isi"></div>
+  <button class="tombol utama" id="lem-aksi" disabled>Pilih barang untuk dicoba</button>
+</div></div>
 <div id="tirai"></div>
 <div id="soal" hidden><div class="kartu-soal">
   <p class="kecil" id="soal-judul"></p>
@@ -55,7 +64,7 @@
 </div></div>
 <div id="awal">
   <div class="kartu">
-    <p class="kecil">Peta Merapi 1.4</p>
+    <p class="kecil">Peta Merapi 1.5</p>
     <h1>Pendakian Merapi</h1>
     <p>Naik jip dari Bukit Klangon, lalu mendaki sampai Puncak Merapi (2.930 mdpl). Awas pocong, batu longsor, gas belerang, batu pijar, dan angin di tepi jurang! Masuk dengan Google agar soal di pos, poin, dan summit tersimpan.</p>
     <ul>
@@ -65,6 +74,8 @@
     </ul>
     <p class="kecil">Coba: naik batu, seberangi sungai lewat batu pijakan, lewati jembatan, lalu temui Pak Guru GLM di ujung jalur.</p>
     <p class="kecil" id="ket-akun"></p>
+    <div id="buat-profil" hidden><input id="nama-profil" maxlength="20" placeholder="Username (2 sampai 20 huruf)" autocomplete="off"> <button class="tombol utama" id="btn-buat">Buat profil</button></div>
+    <button class="tombol" id="btn-lemari" hidden>Karakter dan username</button>
     <button class="tombol utama" id="masuk-google" hidden>Masuk dengan Google</button>
     <div class="pilih-gender"><button class="tombol pilih" data-gender="gender-1">Laki-laki</button><button class="tombol" data-gender="gender-2">Perempuan</button></div>
     <button class="tombol utama" id="mulai">Mulai (layar penuh)</button>
