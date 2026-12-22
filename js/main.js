@@ -3,7 +3,7 @@ import { buatAvatar, tambahRansel } from './avatar.js';
 import * as server from './server.js';
 import * as suara from './suara.js';
 import { urlGambar, muatGambar, isiKaya, tanpaGambar } from './gambar.js';
-import { Dunia, URUTAN_WAKTU, mdpl, tinggiTanah as tinggiTanahKamera, tinggiMedan, AIR_Y, modelJip, anginFase, mdplZ, SUNGAI_Z } from './dunia.js';
+import { Dunia, URUTAN_WAKTU, mdpl, tinggiTanah as tinggiTanahKamera, tinggiMedan, AIR_Y, anginFase, mdplZ, SUNGAI_Z } from './dunia.js';
 import { Pemain } from './pemain.js';
 import { Kontrol } from './kontrol.js';
 
@@ -121,7 +121,7 @@ async function mulaiServer() {
 $('masuk-google').onclick = () => server.login().catch(e => { $('ket-akun').textContent = e.message; });
 function mulaiMain() {
   const p = kem && kem.terakhir_aman ? dunia.daftarPos.find(x => x.no === kem.terakhir_aman) : null;
-  if (!p) return mulaiJip();
+  if (!p) return;   // tanpa adegan jip: langsung mulai di Bukit Klangon
   pemain.pos.set(p.kembali.x, 0, p.kembali.z); pemain.pos.y = tinggiTanahKamera(p.kembali.x, p.kembali.z); pemain.aman.copy(pemain.pos);
   kontrol.yaw = 0; kontrol.pitch = .32; kamPos.set(p.kembali.x, 4, p.kembali.z + 6);
   toast('Kembali ke Pos ' + p.no + ' ' + p.nama);
@@ -209,7 +209,7 @@ function perbaruiHantu(dt, detik) {
   }
 }
 setInterval(() => {   // lapor posisi sendiri dan ambil pendaki lain, tiap 3 detik
-  if (!kem || jip || document.hidden) return;
+  if (!kem || document.hidden) return;
   const p = pemain.pos;
   server.rpc('pendakian_lapor', { p_profil: saya.id, p_x: +p.x.toFixed(2), p_y: +p.y.toFixed(2), p_z: +p.z.toFixed(2), p_hadap: +pemain.hadap.toFixed(2) }).catch(() => {});
   sinkronPendaki();
@@ -342,27 +342,6 @@ function pratinjau(detik) {   // kamera berputar menghadap karakter selama lemar
   kamera.position.set(p.x, p.y + 1.5, p.z + 3.8); kamera.lookAt(p.x + (potret ? 0 : 1), p.y + (potret ? .1 : 1), p.z);
 }
 
-// ---------- adegan jip: Klangon ke Pos 1 ----------
-let jip = null;
-function mulaiJip() {
-  const m = modelJip(); scene.add(m); jip = { m, t: 0, y: tinggiMedan(0, 3) };
-  suara.mesin(true); avatar.visible = false; $('hud').style.visibility = 'hidden'; $('lewati-jip').hidden = false;
-}
-function akhiriJip() {
-  scene.remove(jip.m); jip = null; suara.mesin(false); $('lewati-jip').hidden = true; $('hud').style.visibility = ''; avatar.visible = true;
-  pemain.pos.set(0, 0, -36); pemain.pos.y = tinggiTanahKamera(0, -36); pemain.aman.copy(pemain.pos);
-  kontrol.yaw = 0; kontrol.pitch = .32; kamPos.set(0, 4, -30);
-}
-$('lewati-jip').addEventListener('click', () => { if (jip) akhiriJip(); });
-function adeganJip(dt, detik) {
-  jip.t += dt; const u = Math.min(1, jip.t / 8), e = u * u * (3 - 2 * u), z = 3 - 39 * e;
-  jip.y += (Math.max(tinggiMedan(0, z), AIR_Y + .05) - jip.y) * (1 - Math.exp(-dt * 6));
-  jip.m.position.set(0, jip.y, z); jip.m.userData.roda.forEach(r => { r.rotation.x -= dt * 14 * Math.sin(u * Math.PI); });
-  kamera.position.set(5.5 - u * 2, jip.y + 2.4, z + 7.5); kamera.lookAt(0, jip.y + .9, z - 2);
-  dunia.ikuti(jip.m.position); dunia.perbarui(dt, detik);
-  if (u >= 1) akhiriJip();
-}
-
 // ---------- loop ----------
 const sasaran = new T.Vector3(), diinginkan = new T.Vector3(), tmp = new T.Vector3();
 let sasaranY = pemain.pos.y + 1.25, terakhir = performance.now(), fpsHitung = 0, fpsWaktu = 0, fps = 60, rendah = 0, kilatSisa = 0;
@@ -378,7 +357,6 @@ function loop(kini) {
   }
 
   if (jeda) { if (lemari) pratinjau(detik); renderer.render(scene, kamera); return; }
-  if (jip) { adeganJip(dt, detik); renderer.render(scene, kamera); return; }
   const k = kontrol.baca();
   pemain.minta(k.arahX, k.arahZ, k.besar, k.lari, k.lompat);
   pemain.perbarui(dt, detik); perbaruiHantu(dt, detik); perbaruiNpc(dt, detik); efekGerak(dt);
