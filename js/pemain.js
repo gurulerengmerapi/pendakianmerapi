@@ -39,7 +39,7 @@ export class Pemain {
     // kecepatan tujuan
     const lerengFaktor = this.diTanah ? 1 - Math.min(.45, this.lereng() * .45) : 1;
     // di udara kecepatan datar dibatasi 80% supaya lompatan tidak terlalu jauh dan mudah mendarat di batu pijakan
-    const maks = (bisaLari ? LARI : JALAN) * (bisaLari ? 1 : Math.min(1, inp.besar / .9)) * lerengFaktor * (this.diTanah ? 1 : .8);
+    const maks = (bisaLari ? LARI : JALAN) * (bisaLari ? 1 : Math.min(1, inp.besar / .9)) * lerengFaktor * (this.diTanah ? 1 : .8) * (this.lumpur ? .55 : 1);
     const tx = bergerak ? inp.arahX * maks : 0, tz = bergerak ? inp.arahZ * maks : 0;
     const a = (this.diTanah ? 34 : 14) * dt;
     this.vx += Math.max(-a, Math.min(a, tx - this.vx));
@@ -86,10 +86,10 @@ export class Pemain {
   }
 
   #kena(jenis) {
-    const dmg = jenis === 'air' ? 12 : jenis === 'gas' ? 10 : jenis === 'pocong' || jenis === 'batu' ? 15 : 20;
+    const dmg = jenis === 'lava' ? 25 : jenis === 'air' ? 12 : jenis === 'gas' ? 10 : jenis === 'pocong' || jenis === 'batu' ? 15 : 20;
     this.sehat = Math.max(0, this.sehat - dmg);
     this.kebal = 1.6;
-    this.peristiwa.push({ jenis: 'luka', teks: (jenis === 'air' ? 'Terseret air' : jenis === 'pocong' ? 'Disergap pocong' : jenis === 'batu' ? 'Tertimpa batu longsor' : jenis === 'gas' ? 'Terhirup gas belerang' : jenis === 'bom' ? 'Terkena batu pijar' : 'Jatuh ke jurang') + '! Sehat -' + dmg });
+    this.peristiwa.push({ jenis: 'luka', teks: (jenis === 'lava' ? 'Terbakar lava' : jenis === 'air' ? 'Terseret air' : jenis === 'pocong' ? 'Disergap pocong' : jenis === 'batu' ? 'Tertimpa batu longsor' : jenis === 'gas' ? 'Terhirup gas belerang' : jenis === 'bom' ? 'Terkena batu pijar' : 'Jatuh ke jurang') + '! Sehat -' + dmg });
     if (this.sehat <= 0) {
       this.sehat = 100; this.stamina = 100;
       const k = this.kembali || { x: 0, z: 4, nama: 'Klangon' }; this.pos.set(k.x, 0, k.z); this.pos.y = tinggiTanah(k.x, k.z);

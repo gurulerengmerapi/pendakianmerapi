@@ -19,10 +19,13 @@
   <div class="kiri-atas">
     <div class="bar sehat"><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 5 6.4 5c2 0 3.6 1.1 4.4 2.6h2.4C14 6.1 15.6 5 17.6 5 21 5 23.1 8.3 21.6 11.700 19.5 16.400 12 21 12 21z"/></svg></i><div class="isi"><b id="v-sehat"></b></div></div>
     <div class="bar stamina"><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></i><div class="isi"><b id="v-stamina"></b></div></div>
+    <div class="bar haus"><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></i><div class="isi"><b id="v-haus"></b></div></div>
+    <div class="bar botol"><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 2h4v3l2 3v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8l2-3z"/></svg></i><div class="isi"><b id="v-botol"></b></div></div>
   </div>
   <div class="tengah-atas"><span id="info" class="pil">Pagi · 1.050 mdpl</span></div>
   <div class="kanan-atas">
     <span id="fps" class="kecil">... fps</span>
+    <button class="tombol bulat" id="b-peta" title="Peta jalur" aria-label="Peta jalur"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button>
     <button class="tombol bulat" id="b-lemari" hidden title="Karakter dan username" aria-label="Karakter dan username"><svg viewBox="0 0 24 24"><path d="M8 4L3 7l2 4 3-1v10h8V10l3 1 2-4-5-3a4 4 0 01-8 0z"/></svg></button>
     <button class="tombol bulat" id="b-suara" title="Suara dan musik" aria-label="Suara dan musik"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="gel" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
     <button class="tombol bulat" id="b-pulang" title="Kembali ke basecamp" aria-label="Kembali ke basecamp"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
@@ -50,6 +53,7 @@
   <div class="lem-isi" id="lem-isi"></div>
   <button class="tombol utama" id="lem-aksi" disabled>Pilih barang untuk dicoba</button>
 </div></div>
+<div id="peta" hidden><div class="panel-peta"><canvas id="peta-kanvas" width="860" height="270"></canvas><button class="tombol" id="peta-tutup">Tutup peta</button></div></div>
 <div id="tirai"></div>
 <div id="soal" hidden><div class="kartu-soal">
   <p class="kecil" id="soal-judul"></p>
@@ -63,9 +67,9 @@
 </div></div>
 <div id="awal">
   <div class="kartu">
-    <p class="kecil">Peta Merapi 1.6</p>
+    <p class="kecil">Peta Merapi 2.0</p>
     <h1>Pendakian Merapi</h1>
-    <p>Mulai dari Bukit Klangon, lalu mendaki sampai Puncak Merapi (2.930 mdpl). Awas pocong, batu longsor, gas belerang, batu pijar, dan angin di tepi jurang! Masuk dengan Google agar soal di pos, poin, dan summit tersimpan.</p>
+    <p>Rute sepanjang sekitar 1,7 km dari Bukit Klangon ke Puncak Merapi (2.930 mdpl), lewat enam pos. Jaga haus dan isi ulang botol di sungai atau pos. Awas sungai, jurang, pocong, batu longsor, gas belerang, batu pijar, lava, dan angin di tebing! Masuk dengan Google agar soal di pos, poin, dan summit tersimpan.</p>
     <ul>
       <li><b>Joystick kiri</b>: sentuh di kiri layar dan geser. Tarik sampai penuh untuk berlari.</li>
       <li><b>Geser layar kanan</b>: memutar kamera.</li>

@@ -114,3 +114,10 @@ svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width:
 .item { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 1.5px solid var(--garis); background: rgba(255, 255, 255, .05); color: #fff; font-size: 13px; }
 .item.on { border-color: var(--aksen); background: rgba(245, 158, 11, .18); } .item i { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .6); } .item small { opacity: .75; }
 #buat-profil { display: flex; gap: 6px; margin: 6px 0; }
+
+.bar.haus .ikon { color: #fb923c; fill: #fb923c; } .bar.botol .ikon { color: #38bdf8; fill: #38bdf8; }
+.haus b { background: linear-gradient(#fdba74, #ea580c); } .botol b { background: linear-gradient(#7dd3fc, #0284c7); }
+#peta { position: fixed; inset: 0; z-index: 14; display: grid; place-items: center; background: rgba(2, 6, 23, .6); }
+.panel-peta { display: grid; gap: 8px; justify-items: center; } .panel-peta canvas { position: static; width: min(94vw, 860px); height: auto; border: 1.5px solid var(--garis); border-radius: 14px; }
+
+#peta { z-index: 18; background: rgba(2, 6, 23, .86); }
